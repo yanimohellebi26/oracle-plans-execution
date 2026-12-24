@@ -53,8 +53,17 @@ class Rejeu(unittest.TestCase):
         return (SORTIE / f"{nom}.txt").read_text()
 
     def test_mesures_identiques(self):
-        for nom in ("seuil.csv", "cout.csv", "taille_index.csv"):
+        for nom in ("seuil.csv", "cout.csv"):
             self.assertEqual(lire(SORTIE / nom), lire(MESURES / nom), nom)
+
+    def test_tailles_d_index_identiques_a_un_bloc_pres(self):
+        """Oracle remplit la dernière feuille d'un bitmap différemment d'une création à l'autre (50 ou 51 blocs)."""
+        for rejeu, mesure in zip(lire(SORTIE / "taille_index.csv"), lire(MESURES / "taille_index.csv"), strict=True):
+            for champ, valeur in mesure.items():
+                if champ.startswith("feuilles_"):
+                    self.assertLessEqual(abs(int(rejeu[champ]) - int(valeur)), 1, mesure)
+                else:
+                    self.assertEqual(rejeu[champ], valeur, mesure)
 
     def test_aucune_erreur_oracle(self):
         for p in SORTIE.glob("*.txt"):
