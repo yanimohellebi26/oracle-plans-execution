@@ -1,0 +1,10 @@
+
+# Exclude large test result files
+resultats/test3_resultats.txt
+resultats/test5_resultats.txt
+resultats/test7_resultats.txt
+resultats/test8_resultats.txt
+
+# Sorties de ./run_tp.sh
+sortie/
+__pycache__/

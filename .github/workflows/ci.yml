@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  statique:
+    name: Lint et tests sans base
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck run_tp.sh scripts/*.sh
+      - name: Tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Rendu PNG des graphiques
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin
+          for g in docs/*.svg; do rsvg-convert -w 1600 "$g" -o "${g%.svg}.png"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: graphiques
+          path: docs/*.png
+
+  oracle:
+    name: TP complet sur Oracle XE 21c
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rejouer le TP
+        run: ./run_tp.sh
+      - name: Vérifier les plans et les mesures
+        run: python3 -m unittest discover -s tests -v
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sortie
+          path: sortie/
+      - name: Supprimer la base
+        if: always()
+        run: ./run_tp.sh stop

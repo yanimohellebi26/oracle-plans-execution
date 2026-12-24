@@ -1,0 +1,18 @@
+# Base Oracle jetable pour rejouer le TP ; à lancer par ./run_tp.sh.
+# Ni volume ni montage : les scripts entrent par l'entrée standard, et
+# `./run_tp.sh stop` efface tout.
+name: oracle-plans
+services:
+  oracle:
+    image: gvenzl/oracle-xe:21-slim
+    environment:
+      # Mots de passe d'une base locale jetable, sans port publié.
+      ORACLE_PASSWORD: tp_local
+      APP_USER: tp
+      APP_USER_PASSWORD: tp_local
+    mem_limit: 3g
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 5s
+      timeout: 5s
+      retries: 100
